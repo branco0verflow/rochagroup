@@ -1,0 +1,13 @@
+.panel {
+  color-scheme: light;
+  --bg: #fff;
+  --surface: #fff;
+  --text: #17243b;
+  --muted: #52627a;
+  --border: #dfe6ef;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}

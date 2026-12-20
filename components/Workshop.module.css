@@ -1,0 +1,48 @@
+.workshop {
+  background: radial-gradient(ellipse at 0 100%, #ff742814, transparent 55%), #101113;
+  border-block: 1px solid var(--border);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: 8%;
+}
+.intro h2 {
+  margin: 14px 0;
+  font-size: clamp(32px, 3.5vw, 52px);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -.045em;
+}
+.intro p:not(:first-child), .services p {
+  color: #b6b8bf;
+  line-height: 1.6;
+  max-width: 42ch;
+}
+.intro a { margin-top: 24px; }
+.intro small { display: block; margin-top: 12px; color: #c3c4c8; }
+.services article {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 0;
+}
+.services article + article { border-top: 1px solid #ffffff20; }
+.services svg {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  color: var(--orange);
+  background: #ff742811;
+  border: 1px solid #ff742838;
+  border-radius: 50%;
+}
+.services h3 { margin-bottom: 4px; font-size: 18px; font-weight: 500; }
+.services p { font-size: 14px; max-width: 56ch; }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; gap: 18px; }
+  .services article { gap: 14px; padding: 16px 0; }
+  .services article:last-child { padding-bottom: 0; }
+}

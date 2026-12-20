@@ -1,0 +1,21 @@
+.report { display: none }
+@media print {
+  .screen { display: none }
+  .report { display: block; color: #152238; font: 10pt/1.4 Arial, sans-serif; font-variant-numeric: tabular-nums }
+  .heading { display: flex; justify-content: space-between; border-bottom: 2px solid #193c64; padding-bottom: 8pt }
+  .report h1 { margin: 14pt 0 4pt; font-size: 18pt; font-weight: bold }
+  .report h2 { margin: 14pt 0 5pt; font-size: 12pt; font-weight: bold; break-after: avoid }
+  .report dl { display: grid; grid-template-columns: repeat(3,1fr); margin: 12pt 0; border: 1px solid #a3b1c3; break-inside: avoid }
+  .report dl div { padding: 8pt }
+  .report dt { font-size: 9pt; color: #374e67 }
+  .report dd { font-size: 13pt; font-weight: bold }
+  .warning { border-left: 3px solid #b77909; padding-left: 8pt }
+  .sellers { display: flex; flex-wrap: wrap; gap: 4pt 15pt }
+  .report table { width: 100%; border-collapse: collapse; font-size: 8pt; text-align: right }
+  .report thead { display: table-header-group }
+  .report tr, .note { break-inside: avoid }
+  .report th, .report td { border-bottom: 1px solid #cbd5e1; padding: 6pt 2pt; vertical-align: top }
+  .report :is(th,td):nth-child(-n+2) { text-align: left; overflow-wrap: anywhere }
+  .report th { border-bottom: 1.5px solid #193c64 }
+  .note { margin-top: 12pt }
+}

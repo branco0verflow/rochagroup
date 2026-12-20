@@ -1,0 +1,29 @@
+.form { display: grid; gap: 20px; font-size: 14px; font-weight: 600 }
+.form section { border: 1px solid #dce4ef; border-radius: 16px; padding: clamp(16px, 3vw, 26px); box-shadow: 0 3px 12px #17345709 }
+.form h3 { font-size: 18px; font-weight: 700; margin-bottom: 18px }
+.fields { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr) }
+.form fieldset + .fields { margin-top: 18px }
+.fields label { min-width: 0 }
+.fields input, .fields select, .choice {
+  display: block; width: 100%; border: 1px solid #cbd5e1; border-radius: 10px;
+  padding: 11px; margin-top: 6px; background: white; font-size: 16px; font-weight: 400;
+}
+.form .choice { display: flex; align-items: center; gap: 8px; width: auto; cursor: pointer; font-size: 14px; font-weight: 600; accent-color: #047857 }
+.fields input:valid:not(:placeholder-shown), .fields select:valid, .choice:has(:checked) {
+  background: #ecfdf5; border-color: #34b98a; color: #065f46;
+}
+.fields label:has(input:valid:not(:placeholder-shown),select:valid) { color: #047857 }
+.fields label:has(input:valid:not(:placeholder-shown),select:valid)::before { content: '✓ '; }
+.fields select option { background: white; color: #17243b }
+.form :focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px }
+.form .message { display: block; margin-top: 6px; color: #b91c1c; font-size: 13px; line-height: 1.4 }
+.form label:has([aria-invalid=true]) { color: #b91c1c }
+.form label:has([aria-invalid=true])::before { content: none }
+.form .fields input[aria-invalid=true], .form .fields select[aria-invalid=true],
+.form .choice:has([aria-invalid=true]), .form textarea[aria-invalid=true] {
+  background: #fff1f2; border-color: #dc2626; color: #991b1b;
+}
+.form [aria-invalid=true]:focus-visible { outline-color: #fecaca }
+@media(min-width: 48rem) {
+  .fields { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
