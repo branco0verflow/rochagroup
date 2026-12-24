@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getVehiculo } from '@/data/vehicles';
+import { browserDemo } from './browser-demo';
 
 const directory = join(process.cwd(), '.rocha-data');
 const file = join(directory, 'inquiries.jsonl');
@@ -24,12 +25,13 @@ export function saveInquiry(form: FormData) {
     price: vehicle.precio?.toLocaleString('es-UY') ?? '',
     tracking: { phone, state: 'Pendiente', seller: '', result: '' },
   };
+  if (browserDemo) return row;
   mkdirSync(directory, { recursive: true });
   appendFileSync(file, JSON.stringify(row) + '\n', { mode: 0o600 });
   return null;
 }
 
 export function readInquiries() {
-  if (!existsSync(file)) return [];
+  if (browserDemo || !existsSync(file)) return [];
   return readFileSync(file, 'utf8').split('\n').filter(Boolean).reverse().map(line => JSON.parse(line));
 }

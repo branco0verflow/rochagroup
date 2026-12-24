@@ -6,8 +6,9 @@ export async function POST(request: Request) {
   if (Number(request.headers.get('content-length')) > 16384)
     return Response.json({ error: 'La consulta es demasiado larga.' }, { status: 413 });
   try {
-    const error = saveInquiry(await request.formData());
-    return Response.json({ error }, { status: error ? 400 : 201 });
+    const result = saveInquiry(await request.formData());
+    if (typeof result === 'string') return Response.json({ error: result }, { status: 400 });
+    return Response.json({ error: null, demoRow: result }, { status: 201, headers: { 'Cache-Control': 'no-store' } });
   } catch {
     return Response.json({ error: 'No pudimos guardar la consulta. Intentá de nuevo.' }, { status: 500 });
   }

@@ -3,6 +3,10 @@
 import { startTransition, useActionState, useState } from 'react';
 import { Pencil, Plus, ShieldCheck, X } from 'lucide-react';
 import type { Profile } from '@/lib/admin-store';
+import { useDemoRows } from '@/components/useDemoRows';
+import { browserDemo, readDemo, writeDemo } from '@/lib/browser-demo';
+
+const managersKey = 'rocha.demo.managers.v1';
 
 const permissions = [
   ['permisosEstadistica', 'Ver estadísticas'],
@@ -14,13 +18,36 @@ type Save = (previous: string, form: FormData) => Promise<string>;
 const primary = 'flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60';
 const field = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 font-normal';
 
-export default function Managers({ people, actor, save }: { people: Profile[]; actor: number; save: Save }) {
+export default function Managers({ people: initial, actor, save }: { people: Profile[]; actor: number; save: Save }) {
+  const people = useDemoRows(managersKey, initial);
+  const saveLocal: Save = async (_, form) => {
+    try {
+      const list = [...readDemo(managersKey, initial)];
+      const id = Number(form.get('id'));
+      const value = (name: string) => String(form.get(name) ?? '').trim();
+      const email = value('email').toLowerCase();
+      if (!value('nombre') || !value('apellido') || !email) return 'Completá los datos del administrador.';
+      if (list.some(p => p.id !== id && p.email === email)) return 'Ese correo ya está registrado.';
+      const person: Profile = {
+        id: id || Math.max(0, ...list.map(p => p.id)) + 1,
+        nombre: value('nombre'), apellido: value('apellido'), email,
+        version: 1, configured: true, suspendido: id !== 1 && form.has('suspendido'),
+        permisosCliente: id === 1 || form.has('permisosCliente'),
+        permisosEstadistica: id === 1 || form.has('permisosEstadistica'),
+        permisoEditarWeb: id === 1 || form.has('permisoEditarWeb'),
+        permisoEditarAdmin: id === 1 || form.has('permisoEditarAdmin'),
+      };
+      writeDemo(managersKey, id ? list.map(p => p.id === id ? person : p) : [...list, person]);
+      return '';
+    } catch { return 'No se pudo guardar el perfil en este navegador.'; }
+  };
   const [selected, setSelected] = useState<number | null>(null);
   return <>
     <div className="my-7 flex flex-wrap items-center justify-between gap-4">
       <h1 className="text-3xl font-bold">Usuarios y Permisos</h1>
       <button className={primary} onClick={() => setSelected(0)}><Plus size={18}/> Agregar nuevo Administrador</button>
     </div>
+    {browserDemo && <p className="mb-4 text-sm text-slate-600">Demo · Los perfiles y permisos son simulados. No modifican las cuentas ni el acceso real.</p>}
     <ul className="grid gap-4">
       {people.map(person => (
         <li key={person.id} className="grid items-center gap-4 rounded-2xl border border-slate-200 p-5 shadow-sm lg:grid-cols-[1fr_1.5fr_auto]">
@@ -48,7 +75,7 @@ export default function Managers({ people, actor, save }: { people: Profile[]; a
         </li>
       ))}
     </ul>
-    {selected !== null && <Editor person={people.find(p => p.id === selected)} close={() => setSelected(null)} save={save} />}
+    {selected !== null && <Editor person={people.find(p => p.id === selected)} close={() => setSelected(null)} save={browserDemo ? saveLocal : save} />}
   </>;
 }
 
@@ -77,9 +104,9 @@ function Editor({ person, close, save }: { person?: Profile; close: () => void; 
           <label>Apellido<input className={field} name="apellido" required defaultValue={person?.apellido}/></label>
         </div>
         <label>Email<input className={field} type="email" name="email" required defaultValue={person?.email}/></label>
-        <label>{person?.configured ? 'Nueva contraseña (opcional)' : 'Contraseña'}
+        {!browserDemo && <label>{person?.configured ? 'Nueva contraseña (opcional)' : 'Contraseña'}
           <input className={field} name="password" type="password" autoComplete="new-password" minLength={8} required={!person?.configured} placeholder="Mínimo 8 caracteres"/>
-        </label>
+        </label>}
         <fieldset disabled={protectedAccount} className="grid gap-3 rounded-xl border border-slate-200 p-4">
           <legend className="px-1">Permisos</legend>
           {permissions.map(([key, label]) => <label className="flex items-center gap-3" key={key}>

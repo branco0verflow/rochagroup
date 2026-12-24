@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, CircleCheck, LockKeyhole, X } from 'lucide-react';
 import type { Vehiculo } from '@/data/vehicles';
 import styles from './VehicleDetail.module.css';
+import { browserDemo, inquiryKey, readDemo, writeDemo } from '@/lib/browser-demo';
 
 export default function Inquiry({ vehicle, onOpenChange }: { vehicle: Vehiculo; onOpenChange: (open: boolean) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,7 +31,13 @@ export default function Inquiry({ vehicle, onOpenChange }: { vehicle: Vehiculo; 
         method: 'POST', body, signal: AbortSignal.timeout(15000),
       });
       const result = await response.json();
-      if (response.status === 201 && result.error === null) setSent(true);
+      if (response.status === 201 && result.error === null) {
+        if (result.demoRow) {
+          try { writeDemo(inquiryKey, [result.demoRow, ...readDemo(inquiryKey, [])]); }
+          catch { return setError('No se pudo guardar la consulta. Habilitá el almacenamiento del navegador.'); }
+        }
+        setSent(true);
+      }
       else setError(result.error || 'No pudimos enviar tu consulta. Intentá de nuevo.');
     } catch {
       setError('No pudimos confirmar el envío. Revisá tu conexión e intentá de nuevo.');
@@ -51,7 +58,7 @@ export default function Inquiry({ vehicle, onOpenChange }: { vehicle: Vehiculo; 
       <p>{vehicle.version}</p>
       {sent ? <div role="status" className={styles.success}>
         <CircleCheck size={38} />
-        Tu consulta fue enviada con éxito, pronto te contactará un asesor de ventas.
+        {browserDemo ? 'Consulta de demostración registrada en este navegador.' : 'Tu consulta fue enviada con éxito, pronto te contactará un asesor de ventas.'}
       </div> : <form onSubmit={submit}>
         <input type="hidden" name="vehicle" value={vehicle.id} />
         <label>Nombre y apellido
@@ -70,7 +77,9 @@ export default function Inquiry({ vehicle, onOpenChange }: { vehicle: Vehiculo; 
         </label>
         {error && <p role="alert">{error}</p>}
         <button className={styles.cta} disabled={pending}>{pending ? 'Enviando…' : <>Enviar consulta <ArrowRight aria-hidden /></>}</button>
-        <small><LockKeyhole size={15} aria-hidden />Tus datos son confidenciales y no serán compartidos con terceros.</small>
+        <small><LockKeyhole size={15} aria-hidden />{browserDemo
+          ? 'Demo · Usá datos ficticios. La consulta solo se guarda en este navegador y no se envía a ventas.'
+          : 'Tus datos son confidenciales y no serán compartidos con terceros.'}</small>
       </form>}
     </dialog>
   </>;

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Car, Pencil, Plus, Printer, X } from 'lucide-react';
 import { columns, days, incoming, locations, readVehicles, transmissions, type Kind, type Vehicle } from './vehicles';
 import s from './stock.module.css';
+import { listBrands } from './brands';
 import { readSales, type Sale } from '../clientes/sales';
 import { matchesUnit } from '../clientes/stockSales';
 
@@ -36,6 +37,16 @@ export default function Sheet({ kind, today, initial, title }: { kind: Kind | 'p
   const [sales, setSales] = useState<Sale[]>([]);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Vehicle | null>(null);
+  const [availableBrands, setAvailableBrands] = useState<string[]>([]);
+  function openForm(row: Vehicle) {
+    try {
+      setAvailableBrands(listBrands(today, row.fields.Marca));
+    } catch {
+      setWarning(true);
+      setAvailableBrands([...new Set(rows.map(item => item.fields.Marca))]);
+    }
+    setDraft(row);
+  }
   const [warning, setWarning] = useState(false);
   const [brand, setBrand] = useState('');
   const [motor, setMotor] = useState('');
@@ -108,7 +119,7 @@ export default function Sheet({ kind, today, initial, title }: { kind: Kind | 'p
           </span>
         </h2>
         <div className={s.actions}>
-          <button className={s.primary} onClick={() => setDraft({ id: 0, fields: { [entry]: today } })}><Plus size={16}/> Nuevo</button>
+          <button className={s.primary} onClick={() => openForm({ id: 0, fields: { [entry]: today } })}><Plus size={16}/> Nuevo</button>
           <button aria-pressed={editing} onClick={() => setEditing(!editing)}><Pencil size={15}/> {editing ? 'Finalizar edición' : 'Editar'}</button>
           <button onClick={printSheet}><Printer size={16}/> Imprimir planilla</button>
         </div>
@@ -141,7 +152,7 @@ export default function Sheet({ kind, today, initial, title }: { kind: Kind | 'p
           </tr></thead>
           <tbody>{visible.map(row => (
             <tr key={row.id}>
-              {editing && <td className={s.modify}><button onClick={() => setDraft(row)}>Modificar</button></td>}
+              {editing && <td className={s.modify}><button onClick={() => openForm(row)}>Modificar</button></td>}
               {!pricing && <td>{row.id}</td>}
               {keys.map(key => <td key={key}>{key === 'Estado' ? status(row) : display(key, row.fields[key])}</td>)}
               {kind === 'used' && <td>{status(row)}</td>}
@@ -167,6 +178,11 @@ export default function Sheet({ kind, today, initial, title }: { kind: Kind | 'p
                   {key === 'Precio' ? 'Precio (US$)' : key === 'Autonomía' ? 'Autonomía (km)' : key}
                   {key === 'Detalle' ? (
                     <textarea name={key} rows={2} placeholder="Bono U$S 500 todo Diciembre" defaultValue={draft.fields[key]} />
+                  ) : key === 'Marca' ? (
+                    <select name={key} required defaultValue={draft.fields.Marca || ''}>
+                      <option value="" disabled>Seleccionar marca</option>
+                      {availableBrands.map(name => <option key={name}>{name}</option>)}
+                    </select>
                   ) : choices[key] ? (
                     <select name={key} defaultValue={draft.fields[key]} required={key === 'Trans'}>
                       {key === 'Trans' && <option value="" disabled>Seleccionar transmisión</option>}

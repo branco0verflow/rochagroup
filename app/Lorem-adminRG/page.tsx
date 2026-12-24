@@ -1,10 +1,16 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { Outfit } from 'next/font/google';
+import { ArrowRight, LockKeyhole, Mail } from 'lucide-react';
+import styles from './login.module.css';
 import { redirect } from 'next/navigation';
 import { authenticateAdmin, getAdminSession, startAdminSession } from '@/lib/demo-admin';
 
+const outfit = Outfit({ subsets: ['latin'] });
+const title = 'Acceso Administrativo Privado';
+
 export const metadata: Metadata = {
-  title: 'Asesores de Ventas | Rocha Group',
+  title: title + ' | Rocha Group',
   robots: { index: false, follow: false },
 };
 
@@ -29,29 +35,34 @@ export default async function AdminLogin({
   const { error } = await searchParams;
 
   return (
-    <main className="admin-screen">
-      <section className="admin-card" aria-labelledby="admin-login-title">
+    <main className={`${styles.screen} ${outfit.className}`}>
+      <section className={styles.card} aria-labelledby="admin-login-title">
         <Image
           src="/logoprincipal.png"
           alt="Rocha Group Automóviles"
-          width={270}
-          height={90}
-          style={{ display: 'block', maxWidth: '100%', height: 'auto', margin: '0 auto 16px' }}
+          width={220}
+          height={73}
+          priority
+          className={styles.logo}
         />
-        <h1 id="admin-login-title" style={{ textAlign: 'center', fontSize: 'clamp(22px, 6vw, 30px)' }}>Asesores de Ventas</h1>
-        <form action={signIn} className="admin-form">
+        <h1 id="admin-login-title">{title}</h1>
+        <form action={signIn}>
           <label>
             Correo electrónico
-            <input type="email" name="email" autoComplete="username" required />
+            <span><Mail aria-hidden size={18} strokeWidth={1.5} />
+              <input type="email" name="email" autoComplete="username" required />
+            </span>
           </label>
           <label>
             Contraseña
-            <input type="password" name="password" autoComplete="current-password" required />
+            <span><LockKeyhole aria-hidden size={18} strokeWidth={1.5} />
+              <input type="password" name="password" autoComplete="current-password" required />
+            </span>
           </label>
           {error === 'credenciales' && (
-            <p className="admin-error" role="alert">El correo o la contraseña son incorrectos.</p>
+            <p role="alert">El correo o la contraseña son incorrectos.</p>
           )}
-          <button type="submit" className="btn-primary">Iniciar sesión</button>
+          <button type="submit">Iniciar sesión <ArrowRight size={18} aria-hidden /></button>
         </form>
       </section>
     </main>

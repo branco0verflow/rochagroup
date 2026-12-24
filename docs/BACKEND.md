@@ -2,6 +2,8 @@
 
 **Estado actual.** Las rutas HTTP de esta guía son propuestas. La demo todavía no implementa esos endpoints. El prefijo sugerido es `/api/v1`. Los nombres de campos de la API pueden adaptarse al backend elegido sin cambiar las etiquetas de la interfaz.
 
+Si una decisión pendiente afecta el esquema o el comportamiento, consultarla antes de fijarla.
+
 ## Dónde conectar cada sección
 
 Las rutas del panel parten de `app/Lorem-adminRG-panel/`. El acceso está en `app/Lorem-adminRG/page.tsx`.
@@ -11,18 +13,14 @@ Las rutas del panel parten de `app/Lorem-adminRG-panel/`. El acceso está en `ap
 | Acceso y usuarios | `lib/demo-admin.ts`, `lib/admin-store.ts`, `usuarios/page.tsx` | Acciones de servidor, cookie firmada y archivo local `.rocha-data/admins.json` |
 | Panel y objetivos | `page.tsx`, `SalesGoals.tsx` | Cifras fijas de ejemplo, independientes del informe mensual |
 | Estadísticas y Ventas | `estadisticas/Statistics.tsx`, `estadisticas/report.ts` | Ventas compartidas con Gestión de Ventas y stock actual. Requiere `permisosEstadistica` |
-| Stock y precios | `stock/vehicles.ts`, `stock/Sheet.tsx`, `precios/page.tsx` | Datos de ejemplo y localStorage con prefijo `rocha.demo.stock.v1.` y sufijos `new`, `used`, `prices` |
+| Marca | `precios/NewBrand.tsx`, `stock/brands.ts`, `stock/Sheet.tsx` | Marcas creadas en `rocha.demo.brands.v1` y nombres de las planillas |
+| Stock y precios | `stock/page.tsx`, `stock/vehicles.ts`, `stock/Sheet.tsx`, `precios/page.tsx` | Datos de ejemplo y localStorage con prefijo `rocha.demo.stock.v1.` y sufijos `new`, `used`, `prices` |
+| Gastos | `gastos/page.tsx`, `gastos/Register.tsx`, `gastos/store.ts`, `gastos/updateExpense.ts` | Archivo local `.rocha-data/expenses.json` o demo de navegador |
 | Catálogo web | `catalogo/Catalog.tsx`, `VehicleEditor.tsx`, `equipment.ts`, `gallery.ts` | Publicaciones en `rocha.demo.catalogo.v1` y fotos en IndexedDB, base `rocha.catalogo` |
-| Leads | `leads/data.ts`, `leads/Leads.tsx` | Consultas ficticias y cambios en `rocha.demo.leads.AAAA-MM.v1` |
+| Consultas y leads | `components/Inquiry.tsx`, `app/api/consultas/route.ts`, `lib/inquiries.ts`, `leads/page.tsx`, `leads/data.ts`, `leads/Leads.tsx` | Formulario público, consultas y seguimiento en el panel. Revisar también `lib/browser-demo.ts` |
 | Ventas y entregas | `clientes/Customers.tsx`, `SaleForm.tsx`, `sales.ts`, `stockSales.ts`, `Deliveries.tsx` | Ambas vistas leen `rocha.demo.sales.v1`. La ruta de ventas sigue siendo `/clientes` dentro del panel |
 | Sitio público | `components/Inventory.tsx`, `components/VehicleDetail.tsx`, `app/vehiculos/[id]/page.tsx` | Inventario estático independiente en `data/vehicles.ts` |
 
-## Convenciones propuestas
-
-- El servidor asigna identificadores estables. No usar el número de fila, la matrícula, la fecha ni el nombre del vendedor como clave. Mantener separados los identificadores de unidad física, precio, publicación y venta.
-- Usar fechas `AAAA-MM-DD`, períodos `AAAA-MM` y zona `America/Montevideo`. Importes en USD como números sin formato. Un importe ausente se representa con `null`, distinto de cero.
-- Enviar filtros en la URL de los GET y cuerpos JSON en las escrituras, salvo archivos. Los listados devuelven `{items, total}` más los contadores indicados. POST devuelve 201 con el registro creado, PATCH devuelve 200 con el actualizado y DELETE devuelve 204.
-- Para validación devolver 422 con errores por campo, por ejemplo `{"errors":{"phone":"Ingresá de 6 a 15 dígitos."}}`. Usar 401 sin sesión, 403 sin permiso, 404 si falta el registro y 409 si la operación entra en conflicto con otra venta o actualización. Conservar el formulario ante errores.
 
 ## Acceso y administradores
 
@@ -39,6 +37,8 @@ Validar permisos en cada operación del servidor. `permisoEditarAdmin` controla 
 
 ## Stock y lista de precios
 
+Desde Lista de Precios se pueden crear marcas, sin edición ni borrado. Propuesta para la API: `GET /brands` lista todas, incluso sin vehículos, y `POST /brands` recibe `{ "name": "Mazda" }` y devuelve `{id, name}`. Rechazar nombres vacíos y duplicados ignorando mayúsculas y espacios redundantes. Usar `brandId` en stock y precios, devolver también `brand` para mostrar. Modelo y versión son textos libres. Al migrar, combinar las marcas existentes de las tres planillas con las creadas en `rocha.demo.brands.v1` (ver `stock/brands.ts`).
+
 | Método y ruta | Entrada | Respuesta |
 | --- | --- | --- |
 | `GET /stock?kind=new&brand=Toyota` | `kind` admite `new` o `used`. Marca opcional en la planilla, necesaria para buscar desde Ventas | Unidades con ID, datos comerciales, fecha de ingreso y disponibilidad |
@@ -52,6 +52,10 @@ Campos comunes a las tres listas: `brand, model, version, transmission`. La colu
 - 0 km añade `chassis, engine, status`. Estados de carga Disponible o Próximo a ingresar. Una venta activa determina el estado Vendido.
 - Usados añade `plate, year, km, price, fuel`. **Precios de usados y Stock de usados comparten la misma unidad y las mismas escrituras.**
 - Precios 0 km añade `price, rangeKm, fuel, detail`. El detalle promocional es opcional. Una versión de la lista no identifica una unidad física.
+
+## Gastos
+
+Con sesión, listar por mes, crear y editar. Se proponen `GET /expenses?month=2026-12`, `POST /expenses` y `PATCH /expenses/{id}`. Cada registro tiene `id, month, category, currency, cents, reason`. Admitir meses hasta el actual y categorías `general`, `new` o `used`. Al editar, conservar mes y categoría. Exigir motivo de 1 a 50 caracteres y monto positivo con hasta dos decimales. Aquí se usan centésimos enteros de UYU o USD. Separar los totales por moneda. Los gastos asociados a una venta se cargan en la propia venta.
 
 ## Publicaciones y fotos
 
@@ -67,7 +71,7 @@ Para 0 km enviar `colors: [{name, hex, photoIds, coverId}]` y `mainColorIndex`. 
 ## Sitio público y leads
 
 - `GET /catalog?section=0km` admite también `usados` y `destacados`. `GET /catalog/{id}` devuelve la ficha y las URL de las imágenes. Exponer solo publicaciones activas, sin datos internos. Adaptar `Vehiculo` en `data/vehicles.ts` antes de conectar las galerías. Hoy espera exactamente tres imágenes, admite menos carrocerías y exige año y potencia incluso cuando el formulario no los recoge. Revisar también metadatos y generación de rutas en `app/vehiculos/[id]/page.tsx`.
-- `POST /leads` recibiría `publicationId, name, phone, message` y devolvería el ID de consulta. El servidor guardaría fecha, estado Pendiente y una copia de marca, modelo, versión y precio al consultar. **Hoy abrir WhatsApp no registra un lead.** Queda por definir dónde capturar los datos del cliente.
+- El formulario de `components/Inquiry.tsx` ya recoge `vehicle, name, phone, message, contactConsent`. Al migrar `/api/consultas` a `POST /leads`, vincular el vehículo público con `publicationId`, conservar la validación del consentimiento y devolver el ID de consulta. Guardar fecha, estado Pendiente y una copia de marca, modelo, versión y precio al consultar. Evitar registrar dos veces el mismo envío.
 - `GET /leads?month=2026-12&state=Pendiente` devuelve consultas y contadores de todo el mes por estado, incluidos concluidos. Usar el mes corriente por defecto.
 - `PATCH /leads/{id}` admite únicamente `phone, state, sellerId, result`. El estado puede ser Pendiente, En proceso o Respondido. Respondido requiere vendedor. Un resultado de Venta lograda, Inconcluso o No responde mueve la consulta a Concluidos. Sin cierre, enviar `result: null`. La demo guarda el nombre del vendedor como texto.
 

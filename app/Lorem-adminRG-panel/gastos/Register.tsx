@@ -4,6 +4,11 @@ import { useState, type FormEvent } from 'react';
 import { Car, CarFront, Pencil, Printer, ReceiptText } from 'lucide-react';
 import styles from '../estadisticas/report.module.css';
 import type { Expense } from './store';
+import { useDemoRows } from '@/components/useDemoRows';
+import { browserDemo, readDemo, writeDemo } from '@/lib/browser-demo';
+import { updateExpense } from './updateExpense';
+
+const expenseKey = 'rocha.demo.expenses.v1';
 
 const categories = [
   ['general', 'Gastos Generales', ReceiptText],
@@ -55,7 +60,14 @@ function ExpenseReport({ entries, period }: { entries: Expense[]; period: string
   </article>;
 }
 
-export default function Register({ current, rows, save }: Props) {
+export default function Register({ current, rows: initial, save }: Props) {
+  const rows = useDemoRows(expenseKey, initial);
+  async function saveLocal(data: FormData) {
+    const list = [...readDemo(expenseKey, initial)];
+    const error = updateExpense(data, list, current);
+    if (!error) writeDemo(expenseKey, list);
+    return error;
+  }
   const [month, setMonth] = useState(current);
   const [busy, setBusy] = useState(false);
   const entries = rows.filter(row => row.month === month);
@@ -88,7 +100,7 @@ export default function Register({ current, rows, save }: Props) {
       {categories.map(([category, title, Icon]) => (
         <section key={month + category} className="min-w-0 rounded-xl border border-slate-200 p-5 shadow-sm">
           <h2 className="mb-5 flex items-center gap-3 text-lg font-semibold"><Icon size={21} className="text-orange-600" />{title}</h2>
-          <ExpenseForm category={category} month={month} save={save} busy={busy} setBusy={setBusy}
+          <ExpenseForm category={category} month={month} save={browserDemo ? saveLocal : save} busy={busy} setBusy={setBusy}
             rows={entries.filter(row => row.category === category)} />
         </section>
       ))}

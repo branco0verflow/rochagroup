@@ -1,0 +1,66 @@
+.screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(ellipse at 28% 12%, #ff74281c, transparent 54%),
+    radial-gradient(ellipse at 85% 95%, #e55b1010, transparent 45%),
+    #0c0d0f;
+}
+.card {
+  width: min(100%, 438px);
+  min-width: 0;
+  padding: clamp(26px, 6vw, 42px) clamp(22px, 5vw, 40px);
+  background: linear-gradient(150deg, #1c1c1f, #121316);
+  border: 1px solid #ffffff1c;
+  border-radius: 20px;
+  box-shadow: 0 22px 70px #0005;
+}
+.logo { width: min(212px, 80%); height: auto; margin: 0 auto; }
+.card h1 {
+  margin: 20px 0 30px;
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 300;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+.card form { display: grid; gap: 20px; }
+.card label { font-size: 14px; font-weight: 350; color: #dedee1; }
+.card label span { position: relative; display: block; margin-top: 7px; }
+.card label svg {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  color: #9fa0a6;
+  pointer-events: none;
+}
+.card input, .card button {
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+  border-radius: 9px;
+}
+.card input {
+  background: #0e0f11;
+  border: 1px solid #ffffff26;
+  padding: 0 12px 0 45px;
+  color: white;
+}
+.card input:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+.card label:focus-within svg { color: var(--orange); }
+.card button {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 500;
+  background: var(--orange);
+  color: #16100c;
+}
+.card button:hover { background: #ff8a49; }
+.card [role=alert] { color: #ffb197; font-size: 14px; }

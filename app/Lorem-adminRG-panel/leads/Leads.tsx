@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { Pencil } from 'lucide-react';
+import { inquiryKey } from '@/lib/browser-demo';
+import { useDemoRows } from '@/components/useDemoRows';
 import { group, inquiries, results, states, type Tracking } from './data';
 
 const currentMonth = () => new Intl.DateTimeFormat('sv-SE', {
@@ -16,7 +18,8 @@ const tabs = [
 ];
 const field = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 font-normal';
 
-export default function Leads({ received }: { received: typeof inquiries }) {
+export default function Leads({ received: initial }: { received: typeof inquiries }) {
+  const received = useDemoRows(inquiryKey, initial);
   const [current, setCurrent] = useState(currentMonth);
   const [period, setPeriod] = useState('');
   const month = period || current;

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { getAdminSession } from '@/lib/demo-admin';
 import { accounts, profile, saveAccount } from '@/lib/admin-store';
 import Managers from './Managers';
+import { browserDemo } from '@/lib/browser-demo';
 
 export const metadata = { title: 'Usuarios y Permisos | Rocha Group', robots: { index: false } };
 
@@ -17,6 +18,7 @@ async function authorize() {
 async function save(_: string, form: FormData) {
   'use server';
   const admin = await authorize();
+  if (browserDemo) return 'La demo no modifica las cuentas reales.';
   try {
     const error = saveAccount(admin.id, form);
     if (error) return error;
